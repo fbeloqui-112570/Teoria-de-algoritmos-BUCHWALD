@@ -1,0 +1,205 @@
+\section{Problema 3 - Programación Dinámica}
+
+\subsection{Planteo tradicional (Maximización de Beneficio)}
+
+En esta sección se aborda la resolución del Problema de la Mochila mediante el planteo tradicional de \textbf{Programación Dinámica}. A diferencia de las estrategias exhaustivas que evalúan todas las combinación desde cero, la programación dinámica resuelve el problema dividiéndolo en subproblemas más pequeños y guardando las soluciones ya obtenidas para reutilizarlas, evitando así repetir cuentas innecesarias. 
+En este enfoque tradicional, el objetivo principal es \textbf{maximizar el beneficio total} acumulado sin pasar la capacidad máxima fija $W$. 
+
+
+\subsubsection{Supuestos}
+Para el desarrollo y funcionamiento del algoritmo de Programación Dinámica Tradicional se asumen únicamente los supuestos generales definidos en la \hyperref[sec:Sección 2]{Sección \ref*{sec:Sección 2}}.
+
+
+\subsubsection{Diseño}
+
+\paragraph{Ecuación de Recurrencia}
+Sea $OPT(i, w)$ el beneficio máximo alcanzable considerando únicamente los primeros $i$ elementos de la lista y disponiendo de una capacidad máxima de $w$.
+
+\textbf{Caso base:} Si no se consideran elementos o si la capacidad disponible es nula, el beneficio máximo acumulable es $0$.
+\[ 
+OPT(i, w) = 0 \quad \text{si } i = 0 \text{ o } w = 0 
+\]
+
+\textbf{Análisis de decisiones:} Para cada elemento $i$ (con peso $w\_i$ y beneficio $v\_i$), al evaluar una capacidad parcial $w$ tenemos dos posibilidades: 
+\begin{enumerate} 
+    \item \textbf{Agregar el elemento a la mochila:} Se achica la brecha con la capacidad disponible ($w - w\_i$) e incrementamos el valor acumulado en $v\_i$, obteniendo $OPT[i - 1][w - w\_i] + v\_i$. 
+    \item \textbf{No agregar el elemento:} Se conserva la capacidad disponible $w$ y se pasa al siguiente subproblema considerando los elementos anteriores, es decir, $OPT[i - 1][w]$. 
+\end{enumerate} 
+
+\textbf{Planteo de la relación de recurrencia:} 
+A partir de estos casos, la relación para completar la matriz $OPT$ se define eligiendo siempre el valor máximo entre agregar el elemento o no, siempre y cuando al agregarlo no nos estemos pasando de la capacidad parcial $w$: 
+\[ 
+OPT[i][w] = \max \Big( OPT[i - 1][w - w\_i] + v\_i, \; OPT[i - 1][w] \Big) \quad \text{si } w\_i \le w 
+\] 
+Si el peso del elemento supera la capacidad disponible ($w\_i > w$), la inclusión no es posible y se toma directamente el valor sin incluirlo: 
+\[ 
+OPT[i][w] = OPT[i - 1][w] \quad \text{si } w\_i > w 
+\]
+
+\newpage
+
+\paragraph{Pseudocódigo}
+A continuación se presenta el pseudocódigo del algoritmo correspondiente al planteo tradicional:
+
+\begin{lstlisting}[language=Python]
+FUNCION mochila(elementos, W):
+    n = len(elementos)
+    OPT = MATRIZ DE (n + 1) FILAS Y (W + 1) COLUMNAS INICIALIZADA EN 0
+
+    PARA i DESDE 1 HASTA n HACER
+        peso, beneficio = elementos[i - 1]
+        PARA w DESDE 0 HASTA W HACER
+            SI peso <= w:
+                OPT[i][w] = MAXIMO(OPT[i - 1][w], OPT[i - 1][w - peso] + beneficio)
+            SINO
+                OPT[i][w] = OPT[i - 1][w]
+    DEVOLVER reconstruir_solucion(OPT, elementos, W)
+
+FUNCION reconstruir_solucion(OPT, elementos, W):
+    solucion = []
+    n = len(elementos)
+    w = W
+
+    PARA i DESDE n BAJANDO HASTA 1 HACER
+        SI OPT[i][w] != OPT[i - 1][w]:
+            solucion.AGREGAR(elementos[i - 1])
+            w -= elementos[i - 1][0]
+    INVERTIR(solucion)
+    DEVOLVER solucion
+\end{lstlisting}
+
+\paragraph{Estructuras de Datos Utilizadas}
+\begin{itemize}
+    \item \textbf{Matriz de subproblemas (\texttt{OPT}):} Matriz bidimensional de dimensiones $(n + 1) \times (W + 1)$ inicializada en cero. Almacena en la celda \texttt{OPT[i][w]} el valor del mayor beneficio alcanzable usando los primeros $i$ elementos y capacidad parcial $w$.
+    \item \textbf{Lista de respuesta (\texttt{solución}):} Lista secuencial que almacena las tuplas \texttt{(peso, beneficio)} de los elementos que forman parte de la combinación óptima final, recuperados durante la etapa de reconstrucción.
+\end{itemize}
+
+
+\subsubsection{Seguimiento}
+Para entender de manera práctica la construcción de la matriz $OPT$ y la reconstrucción de la solución optima, se realiza el seguimiento con una instancia pequeña de $N = 3$ elementos y capacidad máxima $W = 5$:
+ 
+\begin{figure}[H] 
+    \centering 
+    \includegraphics[width=1.0\textwidth]{graficos/seg_pd_trad.png}
+    \caption{Matriz $OPT$ resultante del seguimiento del Planteo Tradicional ($N=3, W=5$).} 
+\end{figure}
+
+\newpage
+\begin{itemize}
+    \item \textbf{Elemento 1:} $(w_1 = 2, v_1 = 3)$
+    \item \textbf{Elemento 2:} $(w_2 = 3, v_2 = 4)$
+    \item \textbf{Elemento 3:} $(w_3 = 4, v_3 = 5)$
+\end{itemize}
+
+\textbf{Llenado de la matriz $OPT$:}
+
+\begin{enumerate}
+    \item \textbf{Caso base ($i = 0$):} Si no hay elementos para seleccionar, el beneficio es $0$ para cualquier capacidad $w \in \{0, 1, 2, 3, 4, 5\}$.
+
+    \item \textbf{Caso base ($w = 0$):} Si la mochila no tiene capacidad disponible, no es posible ingresar ningún elemento, por lo que el beneficio es $0$ para cualquier subconjunto de elementos $i \in \{0, 1, 2, 3\}$.
+
+    \item \textbf{Paso $i = 1$ (Elemento 1: $w_1 = 2, v_1 = 3$):}
+    \begin{itemize}
+        \item Para $w < 2$, el elemento no entra: $OPT[5][w] = OPT[w] = 0$
+        \item Para $w \ge 2$, entra el elemento: $OPT[5][w] = \max(OPT[w], OPT[w-2] + 3) = 3$
+        \item Fila 1: $[0, 0, 3, 3, 3, 3]$
+    \end{itemize}
+
+    \item \textbf{Paso $i = 2$ (Elemento 2: $w_2 = 3, v_2 = 4$):}
+    \begin{itemize}
+        \item Para $w < 3$: se mantiene el óptimo de la fila anterior ($OPT[7] = 3$)
+        \item Para $w = 3$ y $w = 4$: $\max(OPT[5][w], OPT[5][w-3] + 4) = \max(3, 0 + 4) = 4$
+        \item Para $w = 5$: $\max(OPT[5][8], OPT[5] + 4) = \max(3, 3 + 4) = 7$
+        \item Fila 2: $[0, 0, 3, 4, 4, 7]$
+    \end{itemize}
+
+    \item \textbf{Paso $i = 3$ (Elemento 3: $w_3 = 4, v_3 = 5$):}
+    \begin{itemize}
+        \item Para $w < 4$: se heredan los valores de la fila anterior
+        \item Para $w = 4$: $\max(OPT[7][9], OPT[7] + 5) = \max(4, 0 + 5) = 5$
+        \item Para $w = 5$: $\max(OPT[7][8], OPT[7] + 5) = \max(7, 0 + 5) = 7$
+        \item Fila 3: $[0, 0, 3, 4, 5, 7]$
+    \end{itemize}
+\end{enumerate}
+
+\textbf{Reconstrucción de la solución ($w = 5$, beneficio máximo = $7$):}
+
+\begin{itemize}
+    \item \textbf{$i = 3$ (Elemento 3):} Comparamos $OPT[6][8]$ con $OPT[7][8]$. Como $7 == 7$, no hubo cambio de beneficio, por lo que el Elemento 3 no fue seleccionado. La capacidad restante sigue siendo $w = 5$.
+    \item \textbf{$i = 2$ (Elemento 2):} Comparamos $OPT[7][8]$ con $OPT[5][8]$. Como $7 \neq 3$, el valor cambió, indicando que el Elemento 2 si fue seleccionado. Se descuenta su peso: $w = 5 - 3 = 2$.
+    \item \textbf{$i = 1$ (Elemento 1):} Comparamos $OPT[5][7]$ con $OPT[7]$. Como $3 \neq 0$, el Elemento 1 si fue seleccionado. Se descuenta su peso: $w = 2 - 2 = 0$.
+\end{itemize}
+
+La combinación óptima reconstruida es la de los Elementos 1 y 2 [$(2, 3)$ y $(3, 4)$], alcanzando un beneficio total de $7$ con un peso exacto de $5$.
+
+
+ 
+
+\subsubsection{Análisis de complejidad}
+Para determinar la complejidad temporal del algoritmo, se analizan las etapas principales en las que se divide su ejecución:
+\begin{enumerate} 
+    \item \textbf{Construcción y llenado de la matriz (\texttt{OPT}):} El algoritmo utiliza un doble bucle anidado. El bucle exterior itera $n$ veces (una por cada elemento) y el bucle interior se ejecuta $W + 1$ veces (recorriendo todas las capacidades parciales desde $0$ hasta $W$). En cada iteración se realizan únicamente operaciones en tiempo constante $\mathcal{O}(1)$. Por lo tanto, completar la tabla toma:
+    \[ 
+    \mathcal{O}(n \times W) 
+    \] 
+    \item\textbf{Reconstrucción de la solución óptima (\texttt{reconstruir\_solución}):} Consiste en un único bucle que retrocede desde $i = n$ hasta $1$, realizando $n$ iteraciones. En cada paso realizando únicamente operaciones en tiempo constante $\mathcal{O}(1)$. Finalmente, invertir la lista de elementos seleccionados toma tiempo lineal $\mathcal{O}(n)$. Por lo tanto, la etapa de reconstrucción toma: 
+    \[ 
+    \mathcal{O}(n)
+    \] 
+\end{enumerate} 
+Sumando ambas fases, la complejidad temporal total queda definida por el término dominante:
+\[ 
+T(n, W) = \mathcal{O}(n \times W) + \mathcal{O}(n) = \mathcal{O}(n \times W) 
+\] 
+Es importante señalar que esta complejidad es \textbf{pseudopolinomial}, dado que depende del valor numérico de la capacidad $W$ y no únicamente de la cantidad de datos de entrada $n$.
+
+
+\subsubsection{Set de datos usados en el análisis}
+Para evaluar el comportamiento del algoritmo se utilizaron seis instancias de
+distinto tamaño. Los conjuntos de datos fueron construidos con el archivo \texttt{crear\_mochila.py}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|c}
+$n$ & $W$ \\ \hline
+5   & 10  \\
+10  & 20  \\
+20  & 40  \\
+40  & 80  \\
+60  & 120 \\
+100 & 200
+\end{tabular}
+\caption{Tamaño y capacidad de las instancias utilizadas.}
+\end{table}
+
+\newpage
+\subsubsection{Tiempos de ejecución}
+Los resultados obtenidos fueron:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|c|c}
+$n$ & $W$ & Tiempo (ms) \\ \hline
+5   & 10  & 0.012489 \\
+10  & 20  & 0.041089 \\
+20  & 40  & 0.172686 \\
+40  & 80  & 0.707674 \\
+60  & 120 & 1.545911 \\
+100 & 200 & 4.594661
+\end{tabular}
+\caption{Tiempos de ejecución obtenidos para cada instancia.}
+\end{table}
+
+A continuación se deja el gráfico que muestra los tiempos de ejecución del algoritmo propuesto usando Programación Dinámica Tradicional
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{graficos/grafico_pdtrad.png}
+\end{figure}
+
+\subsubsection{Conclusiones finales}
+\begin{itemize}
+    \item \textbf{Relación entre los resultados y la complejidad teórica}: Los tiempos obtenidos muestran un crecimiento compatible con la complejidad \(O(n\times W)\)
+    \item \textbf{Optimalidad de la solución}: La programación dinámica tradicional permite obtener una solución óptima mediante la resolución y reutilización de subproblemas. A diferencia de Fuerza Bruta, no necesita recorrer todas las combinaciones de elementos y, a diferencia de Greedy, garantiza alcanzar el máximo beneficio posible sin superar la capacidad de la mochila.
+    \item \textbf{Complejidad}: Su complejidad es pseudopolinomial porque depende del valor numérico de \(W\). Por lo tanto, una capacidad elevada puede aumentar considerablemente el tiempo de ejecución, incluso cuando la cantidad de elementos es pequeña. 
+\end{itemize}

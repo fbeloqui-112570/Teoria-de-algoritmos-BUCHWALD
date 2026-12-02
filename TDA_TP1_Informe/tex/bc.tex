@@ -1,0 +1,271 @@
+\subsection{Backtracking}
+
+
+\subsubsection{Supuestos}
+A continuacíon se detallan los supuestos evaluados para el correcto funcionamiento del algoritmo.
+
+\begin{itemize}
+	\item \textbf{Estructura de tuplas:} Contamos con una lista de elementos definida como \texttt{elementos} con capacidad \texttt{$N$}. La i-esima posición de la tupla está definida como $[\text{$peso_i$}, \text{$beneficio_i$}]$ donde cada componente esta definida por un numero entero positivo. ($peso_i, beneficio_i \in \mathbb{Z}_{>0}$).
+	\item \textbf{Capacidad mochila:} La capacidad máxima de la mochila ($W$) satisface $W \ge 0$.
+	\item \textbf{Poda y espacio de búsqueda:} La recursión y posterior inclusión en el  espacio de busqueda solo se ejecuta si no se excede la capacidad límite $W$(\texttt{suma\_pesos\_parcial + nuevo[0]} $\le W$).
+\end{itemize}
+
+
+
+\subsubsection{Diseño}
+
+\paragraph{Pseudocódigo}
+
+A continuación se presenta el pseudocódigo del algoritmo implementado mediante Backtracking.
+
+\begin{lstlisting}[language=Python]
+FUNCION bt(elementos, w):
+    _, solucion = bt_rec(elementos, 0, 0, [], 0, [], W, 0)
+    DEVOLVER solucion
+
+FUNCION es_valido(suma_pesos_parcial, nuevo,w):
+    DEVOLVER suma_pesos_parcial + nuevo[0] <= w
+
+FUNCION bt_rec( elementos,
+    suma_valores_parcial,suma_pesos_parcial,
+    sol_parcial,suma_valores_total,
+    sol_total,w,indice,
+):
+    SI i == LARGO(elementos) ENTONCES
+        SI suma_valores_parcial > suma_valores_total ENTONCES
+            DEVOLVER suma_valores_parcial, copia(sol_parcial)
+        DEVOLVER suma_valores_total, sol_total
+
+    SI EsValido(suma_pesos_parcial, elementos[indice], W) ENTONCES
+        sol_parcial.agregar(elementos[i])
+        suma_valores_parcial+=elementos[indice][1]
+        suma_pesos_parcial += elementos[indice][0]
+        suma_valores_total, sol_total = bt_rec(
+            elementos,suma_valores_parcial,suma_pesos_parcial,
+            sol_parcial,suma_valores_total,sol_total,w,indice + 1,)
+        sol_parcial.sacar_ultimo()
+        suma_valores_parcial -= elementos[indice][1]
+        suma_pesos_parcial -= elementos[indice][0]
+    DEVOLVER bt_rec(
+        elementos,
+        suma_valores_parcial,
+        suma_pesos_parcial,
+        sol_parcial,
+        suma_valores_total,
+        sol_total,
+        w,
+        indice + 1,
+    )
+
+\end{lstlisting}
+
+\paragraph{Estructuras de Datos}
+\begin{itemize}
+	\item \textbf{Lista de entrada (\texttt{elementos}):}
+	      Contiene las tuplas de $(peso_i, beneficio_i)$ que representan el conjunto inicial de elementos.
+
+	\item \textbf{Solución parcial (\texttt{sol\_parcial}):}
+	      Lista usada para almacenar elementos del tipo $(peso_i, beneficio_i)$ en la exploración de las distintas ramas en la recursión y posteriormente ser comparada con \texttt{sol\_total}
+
+	\item \textbf{Solución óptima (\texttt{sol\_total}):}
+	      Lista que guarda la mejor combinación válida encontrada hasta el momento. Cuando se encuentra una solución de mayor valor, se realiza una copia de \texttt{sol\_parcial} y queda almacenado dicho valor.
+
+	\item \textbf{Acumulación de valores (\texttt{suma\_valores\_parcial y suma\_pesos\_parcial}):}
+	      Variables del tipo entero que sirven para ir acumulando tanto el
+	      beneficio total como el peso total de la \texttt{sol\_parcial} calculada.
+
+\end{itemize}
+
+\subsubsection{Seguimiento}
+
+
+Para el seguimiento de este problema vamos a considerar la siguiente lista de elementos y la siguiente capacidad máxima:
+
+\[
+	elementos = \{(8,12),\ (6,10),\ (4,8)\} \quad W = 10
+\]
+
+Los elementos A, B y C corresponden, respectivamente, a las tuplas (8, 12), (6, 10) y (4, 8).
+
+Al igual que Fuerza Bruta, Backtracking recorre los elementos en el orden en que están en la lista y evalúa primero la decisión de tomar cada elemento y luego la de no tomarlo. Sin embargo, antes de incluirlo, verifica mediante \texttt{es\_valido} que el peso acumulado no supere la capacidad máxima. Si no se cumple esta condición, se poda la rama de inclusión y se continúa con la decisión de no tomar el elemento.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{graficos/seg_bt.png}
+	\caption{Árbol resultante del seguimiento de Backtracking (elementos = \{(8,12),\ (6,10),\ (4,8)\};  W = 10).}
+\end{figure}
+
+Inicialmente:
+\[
+	sol\_parcial = \varnothing, \qquad w\_parcial = 0, \qquad v\_parcial = 0,
+\]
+\[
+	\qquad i = 0, \qquad v\_total = 0, \qquad sol\_total = \varnothing
+\]
+
+\subsubsection*{Paso 1: $i=0$, elemento $(8,12)$}
+Verificamos si es válido incluir el elemento:
+
+\[
+	w\_parcial + peso\_A = 0 + 8 = 8 \leq 10
+\]
+
+Como se cumple la condición, se agrega el elemento a la solución parcial, se actualizan el peso y el beneficio y se realiza la llamada recursiva con $i + 1$:
+
+\[
+	sol\_parcial = [(8,12)], \quad w\_parcial = 8, \quad v\_parcial = 12
+\]
+
+\subsubsection*{Paso 2: $i=1$, elemento $(6,10)$}
+
+Verificamos si es válido incluir el elemento:
+
+\[
+	w\_parcial + peso\_B = 8 + 6 = 14 > 10
+\]
+
+Como no se cumple la condición, se poda la rama de tomar $B$: no se agrega el elemento ni se realiza la llamada recursiva correspondiente. De esta manera, no se genera el nodo $\{A, B\}$ ni se exploran sus descendientes $\{A, B, C\}$ y $\{A, B\}$.
+
+Se continúa con la decisión de no tomar $B$, realizando la llamada recursiva con $i = 2$ sin modificar la solución parcial, el peso ni el beneficio:
+
+\[
+	sol\_parcial = [(8,12)], \quad w\_parcial = 8, \quad v\_parcial = 12
+\]
+
+\subsubsection*{Paso 3: $i=2$, elemento $(4,8)$}
+Verificamos si es válido incluir el elemento:
+
+\[
+	w\_parcial + peso\_C = 8 + 4 = 12 > 10
+\]
+
+Como no se cumple la condición, se poda la rama de tomar $C$ y no se agrega el nodo $\{A, C\}$.
+
+Se continúa con la decisión de no tomar $C$, realizando la llamada recursiva con $i = 3$ sin modificar la solución parcial, el peso ni el beneficio:
+
+\[
+	sol\_parcial = [(8,12)], \quad w\_parcial = 8, \quad v\_parcial = 12
+\]
+
+\subsubsection*{Paso 4 (caso base): $i=3=LARGO(elementos)$}
+
+Se alcanza la primera hoja, correspondiente a la combinación $\{A\}$. No es necesario volver a verificar el peso, ya que las comprobaciones realizadas antes de cada inclusión garantizan que la solución parcial es válida.
+
+Verificamos si el beneficio acumulado supera al mejor beneficio encontrado hasta el momento:
+
+\[
+	v\_parcial = 12 > 0 = v\_total
+\]
+
+Como se cumple la condición, se actualiza la mejor solución:
+
+\[
+	v\_total = 12,\quad sol\_total = [(8,12)]
+\]
+
+Al regresar de las llamadas recursivas, se deshace la inclusión de $A$ y se explora la rama de no tomarlo. En esta rama se incluyen $B$ y $C$, ya que su peso total es $(6 + 4 = 10 \leq W)$. Al alcanzar el caso base, su beneficio $(18 > 12)$ actualiza la mejor solución a $[(6, 10), (4, 8)]$. Luego se exploran las combinaciones $\{B\}$, $\{C\}$ y $\varnothing$, cuyos beneficios son $10$, $8$ y $0$, respectivamente. Ninguna mejora la solución encontrada.
+
+En total, se alcanzan 5 hojas, frente a las 8 de Fuerza Bruta. Las dos podas evitan explorar las combinaciones $\{A, B, C\}$, $\{A, B\}$ y $\{A, C\}$, que superan la capacidad máxima.
+
+Al finalizar el recorrido, el algoritmo devuelve:
+
+\[
+	\boxed{solucion = \{(6,10),(4,8)\}}, \qquad beneficio\_total = 18
+\]
+
+
+
+
+\subsubsection{Análisis de complejidad}
+A continuación se detalla un Análisis de la complejidad del algoritmo propuesto para la resolución del problema.
+\begin{itemize}
+	\item \textbf{Cantidad de decisiones:} Para cada tupla $(peso_i, beneficio_i) \in \mathbb{}$\texttt{elementos}, existen dos posibilidades: incluir el elemento en \texttt{sol\_parcial} (siempre que no exceda el límite $W$) o no incluirlo (en caso de que exceda el límite $W$).
+\end{itemize}
+
+\begin{itemize}
+	\item \textbf{Combinación de posibilidades:} Asumiendo que la lista \texttt{elementos} tiene una longitud previamente definida como $N$  y, como se explicó, cada elemento tiene 2 posibilidades, la cantidad total de combinaciones queda expresada como:
+	      \[
+		      \underbrace{2 \times 2 \times 2 \times \dots \times 2}_{n \text{ veces}} = 2^n
+	      \]
+\end{itemize}
+
+\begin{itemize}
+	\item \textbf{Complejidad temporal:} En el caso donde la suma total de los pesos es significativamente menor que la capacidad ($\sum_{i=1}^{n} w_i \ll W$), ninguna rama es podada por la restricción, obligando al algoritmo a explorar todas las alternativas posibles. La complejidad queda definida por la ecuación:
+	      \[
+		      T(n) = \mathcal{O}(2^n)
+	      \]
+
+
+\end{itemize}
+
+
+
+
+
+\subsubsection{Set de datos usados en el análisis}
+
+
+Para la evaluación del algoritmo de \textit{Backtracking}, se diseñaron tres sets de datos de prueba bajo criterios específicos, variando la cantidad de elementos $N$, los rangos de $(peso_i, beneficio_i)$ y la capacidad máxima $W$.
+
+
+\item \textbf{Set 1: Verificar correctitud del algoritmo}
+\begin{itemize}
+	\item Se tiene una cantidad $N$ de elementos y la capacidad de la mochila $W$ está contenida entre la sumatoria de todos los beneficios de los objetos.
+	\item \textbf{Objetivo:} Validar que la función devuelve el resultado óptimo esperado y verificar el comportamiento del estado y la lista \texttt{sol\_parcial}.}
+	      \begin{itemize}
+		      \item \textbf{Set 1.1 ($N = 5$, $W = 6$):} \\
+		            \texttt{elementos} = $[(5, 10),\allowbreak (3, 20),\allowbreak (4, 30),\allowbreak (2, 10),\allowbreak (1, 40)]$
+
+		      \item \textbf{Set 1.2 ($N = 12$, $W = 15$):} \\
+		            \texttt{elementos} = $[(5, 10),\allowbreak (3, 20),\allowbreak (4, 30),\allowbreak (5, 40),\allowbreak (6, 20),\allowbreak (2, 10),\allowbreak (3, 80),\allowbreak (6, 70),\allowbreak (12, 90),\allowbreak (15, 100),\allowbreak (5, 50),\allowbreak (1, 40)]$
+
+		      \item \textbf{Set 1.3 ($N = 20$, $W = 30$):} \\
+		            \texttt{elementos} = $[(5, 10),\allowbreak (3, 20),\allowbreak (4, 30),\allowbreak (5, 40),\allowbreak (6, 20),\allowbreak (2, 10),\allowbreak (67, 40),\allowbreak (3, 80),\allowbreak (6, 70),\allowbreak (12, 90),\allowbreak (15, 100),\allowbreak (5, 50),\allowbreak (1, 40),\allowbreak (4, 60),\allowbreak (8, 75),\allowbreak (2, 25),\allowbreak (10, 110),\allowbreak (7, 85),\allowbreak (3, 35),\allowbreak (9, 95)]$
+	      \end{itemize}
+\end{itemize}
+
+
+
+\subsubsection{Tiempos de ejecución}
+
+A continuación se deja el gráfico que muestra los tiempos de ejecución del algoritmo propuesto usando Backtracking para la resolución del problema según el Set 1.
+
+
+\begin{itemize}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.85\textwidth]{graficos/grafico_bt.png}
+		\caption{Tiempo de ejecución en función de $N$ para el Set 1 (Verificar correctitud del algoritmo).}
+		\label{fig:set1}
+	\end{figure}
+\end{itemize}
+
+
+
+\subsubsection{Conclusiones finales}
+
+\begin{itemize}
+	\item \textbf{Complejidad Temporal Exponencial} El Set 1 refleja el crecimiento exponencial previamente definido en la evaluación de la complejidad. A medida que la cantidad de elementos ($N$) aumenta, el tiempo de ejecución comienza a crecer exponencialmente.
+
+	\item \textbf{Impacto del Tamaño de Entrada:} Para valores relativamente chicos ($N \le 16$), las diferencias de tiempo entre casos resultan relativamente chicas. Sin embargo, al alcanzar valores cercanos a $N = 20$, al tener varias combinaciones posibles, el tiempo de ejecución pasa a ser de unos pocos milisegundos a cientos de milisegundos.
+
+	\item \textbf{Reducción del Espacio de Búsqueda:} En el set 1 al imponer condiciones especificas sobre $W$, se efectúan ciertas podas, haciendo que se evite explorar todas las ramas y así poder llegar a un resultado mucho mas rápido.
+
+\end{itemize}
+
+\subsection{Comparación Final}
+
+A continuación se muestran los 2 algoritmos evaluados con el mismo set de datos para ver que tanta perturbación hay en los resultados. Se deja un muestreo con los gráficos y sus respectivas curvas, midiendo el tiempo de ejecución en función de la cantidad de elementos del arreglo.
+
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{graficos/comp_bt_fb.png}
+\end{figure}
+
+
+Tanto el algoritmo de \textbf{Fuerza Bruta} como el de \textbf{Backtracking} tienen una complejidad teórica temporal en el peor caso exponencial, dada por $\mathcal{O}(2^n)$.
+
+Mientras que Fuerza Bruta explora exhaustivamente la totalidad de las $2^n$ combinaciones posibles sin descartar ninguna opción, \textbf{Backtracking} aprovecha el uso de \textbf{podas} para interrumpir la exploración de ramas completas del árbol tan pronto como detecta que estas no pueden conducir a una solución válida o mejor a la ya registrada.
+
+Gracias al uso de podas, la curva de tiempo de Backtracking, aunque se mantiene en el orden exponencial, presenta una pendiente de crecimiento notablemente menor que la de Fuerza Bruta.

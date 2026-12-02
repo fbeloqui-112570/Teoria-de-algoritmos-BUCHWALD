@@ -3,7 +3,8 @@ y la cantidad de integrantes que conforma a cada uno. Para simplificar su trabaj
 de personas que integran el grupo i, siendo en total n grupos. Como se trata de un restaurante familiar, las personas sólo se sientan en la
 mesa si todos los integrantes de su grupo pueden sentarse.
 Implementar un algoritmo que, por backtracking, obtenga el conjunto de grupos que ocupan la mayor
-cantidad de espacios en la mesa (o en otras palabras, que dejan la menor cantidad de espacios vacíos)."""
+cantidad de espacios en la mesa (o en otras palabras, que dejan la menor cantidad de espacios vacíos).
+"""
 
 
 def max_grupos_bodegon(P, W):

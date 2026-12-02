@@ -1,0 +1,193 @@
+\subsection{Planteo alternativo (Minimización de Peso)}
+
+En esta sección se aborda la resolución del Problema de la Mochila mediante el planteo alternativo de \textbf{Programación Dinámica}. A diferencia de las estrategias exhaustivas que evalúan todas las combinación desde cero, la programación dinámica resuelve el problema dividiéndolo en subproblemas más pequeños y guardando las soluciones ya obtenidas para reutilizarlas, evitando así repetir cuentas innecesarias. 
+En este enfoque alternativo, el objetivo principal es \textbf{minimizar el peso para un beneficio fijo}. 
+
+
+\subsubsection{Supuestos}
+Para el desarrollo y funcionamiento del algoritmo de Programación Dinámica Alternativo se asumen únicamente los supuestos generales definidos en la \hyperref[sec:Sección 2]{Sección \ref*{sec:Sección 2}}.
+
+
+\subsubsection{Diseño}
+
+\paragraph{Pseudocódigo}
+A continuación se presenta el pseudocódigo del algoritmo correspondiente al planteo alternativo:
+
+\begin{lstlisting}[language=Python]
+FUNCION mochila_minimo_pesos(elementos, B):
+    n = len(elementos)
+    OPTIMO = []
+    PARA _ DESDE 0 HASTA n+1 HACER:
+        fila = []
+        PARA _ EN RANGO(B+1):
+            fila.AGREGAR(FLOAT("INFINITO"))
+        OPTIMO.AGREGAR(fila)
+
+    PARA i DESDE 0 HASTA n+1 HACER;
+        OPTIMO[i][0] = 0
+
+     PARA i DESDE 1 HASTA n + 1 HACER:
+        peso, beneficio = elementos[i - 1]
+        PARA b DESDE 0 HASTA B + 1:
+            SI beneficio <= b ENTONCES:
+                OPTIMO[i][b] = MINIMO(OPTIMO[i - 1][b],OPTIMO[i - 1][b - beneficio] + peso)
+            SINO:
+                OPTIMO[i][b] = OPTIMO[i - 1][b]
+
+    DEVOLVER reconstruir_solucion(OPTIMO, elementos, W)
+
+
+def reconstruir_solucion(OPTIMO, elementos, B):
+    solucion = []
+    n = len(elementos)
+    b = B
+
+    PARA i DESDE n HASTA 0 CON PASO -1 HACER:
+        SI OPTIMO[i][b] != OPTIMO[i - 1][b] ENTONCES:
+            solucion.AGREGAR(elementos[i - 1])
+            b -= elementos[i - 1][1]
+
+    solucion.DAR_VUELTA()
+    DEVOLVER solucion
+   
+\end{lstlisting}
+
+
+\newpage
+\paragraph{Estructuras de Datos}
+\begin{itemize}
+    \item \textbf{Matriz de subproblemas (\texttt{OPT}):} Almacena la tabla de programación dinámica de tamaño $(n + 1) \times (B + 1)$. Cada posición OPT[i][b] guarda el peso mínimo necesario para alcanzar un beneficio b usando los primeros i elementos.
+    \item \textbf{Lista de respuesta (\texttt{solución}):} Funciona como una pila durante la reconstrucción, donde se van agregando los elementos elegidos mediante .append(), y al final se invierte con .reverse() para obtener el orden original.
+
+\end{itemize}
+
+
+\subsubsection{Seguimiento}
+Para entender de manera práctica la construcción de la matriz $OPT$ y la reconstrucción de la solución optima, se realiza el seguimiento con una instancia pequeña de $N = 3$ elementos y beneficio objetivo $B = 5$:
+\begin{figure}[H] 
+    \centering 
+    \includegraphics[width=1.0\textwidth]{graficos/grafio_pd_alt.PNG}
+    \caption{Matriz $OPT$ resultante del seguimiento del Planteo Alternativo ($N=3, W=5$).} 
+\end{figure}
+
+
+\begin{itemize}
+  \item \textbf{Elemento 1:} $(w_1 = 2, v_1 = 3)$
+    \item \textbf{Elemento 2:} $(w_2 = 3, v_2 = 4)$
+    \item \textbf{Elemento 3:} $(w_3 = 4, v_3 = 5)$
+\end{itemize}
+
+\textbf{Llenado de la matriz $OPT$:}
+\begin{enumerate}
+      \item \textbf{Inicialización:} toda la matriz se llena con $\infty$, ya que no se sabe si es posible alcanzar cada beneficio.
+    \item \textbf{Caso base ($B = 0$):} para alcanzar beneficio $0$ no hace falta elegir ning\'un elemento, por lo que el peso mínimo es $0$ para cualquier $i \in \{0, 1, 2, 3\}$.
+\end{enumerate}
+
+ \item \textbf{Paso $i = 1$ (Elemento 1: $w_1 = 2, v_1 = 3$):}
+    \begin{itemize}
+        \item Para $b < 3$: no se puede incluir el elemento ($b < v_1$), se hereda la fila anterior: $OPT[1][b] = OPT[0][b] =\infty$.
+        \item Para $b = 3$: $OPT[1][3] = \min(OPT[0][3],\, OPT[0][0] + 2) = \min(\infty, 2) = 2$
+        \item Para $b = 4$: $OPT[1][4] = \min(OPT[0][4],\, OPT[0][1] + 2) = \min(\infty, \infty) = \infty$
+        \item Para $b = 5$: $OPT[1][5] = \min(OPT[0][5],\, OPT[0][2] + 2) = \min(\infty, \infty) = \infty$
+    \end{itemize}
+
+ \item \textbf{Paso $i = 2$ (Elemento 2: $w_2 = 3, v_2 = 4$):}
+    \begin{itemize}
+        \item Para $b < 4$: se hereda la fila anterior ($OPT[2][3] = OPT[1][3] = 2$)
+        \item Para $b = 4$: $OPT[2][4] = \min(OPT[1][4],\, OPT[1][0] + 3) = \min(\infty, 3) = 3$
+        \item Para $b = 5$: $OPT[2][5] = \min(OPT[1][5],\, OPT[1][1] + 3) = \min(\infty, \infty) = \infty$
+    \end{itemize}
+
+ \item \textbf{Paso $i = 3$ (Elemento 3: $w_3 = 4, v_3 = 5$):}
+    \begin{itemize}
+        \item Para $b < 5$: se heredan los valores de la fila anterior.
+        \item Para $b = 5$: $OPT[3][5] = \min(OPT[2][5],\, OPT[2][0] + 4) = \min(\infty, 4) = 4$
+\end{itemize}
+
+\textbf{Reconstruccion de la solución ($B = 5$, peso mínimo $= 4$):}
+ 
+\begin{itemize}
+    \item $i = 3$ (Elemento 3): Comparamos $OPT[3][5]$ con $OPT[2][5]$. Como $4 \neq \infty$, el valor cambió, indicando que el Elemento 3 sí fue seleccionado. Se descuenta su beneficio: $b=b-5$.
+ 
+    \item $i = 2$ (Elemento 2): Comparamos $OPT[2][0]$ con $OPT[1][0]$. Como son iguales, no hubo cambio, por lo que el Elemento 2 no fue seleccionado.
+ 
+    \item $i = 1$ (Elemento 1): Comparamos $OPT[1][0]$ con $OPT[0][0]$. Como son iguales, no hubo cambio, por lo que el Elemento 1 no fue seleccionado.
+\end{itemize}
+ 
+La solución termina siendo \texttt{(4,5)}: el Elemento 3 $(4,5)$, que alcanza un beneficio exacto de $5$ con un peso mínimo de $4$.
+
+
+
+\subsubsection{Análisis de complejidad}
+Para determinar la complejidad temporal del algoritmo, se analizan las etapas principales en las que se divide su ejecución:
+\begin{enumerate} 
+    \item \textbf{Construcción y llenado de la matriz (\texttt{OPT}):} El algoritmo utiliza un doble bucle anidado. El bucle exterior itera $n$ veces (una por cada elemento) y el bucle interior se ejecuta $W + 1$ veces (recorriendo todas las capacidades parciales desde $0$ hasta $W$). En cada iteración se realizan únicamente operaciones en tiempo constante $\mathcal{O}(1)$. Por lo tanto, completar la tabla toma:
+    \[ 
+    \mathcal{O}(n \times W) 
+    \] 
+    \item\textbf{Reconstrucción de la solución óptima (\texttt{reconstruir\_solución}):} Consiste en un único bucle que retrocede desde $i = n$ hasta $1$, realizando $n$ iteraciones. En cada paso se realizan únicamente operaciones en tiempo constante $\mathcal{O}(1)$. Finalmente, invertir la lista de elementos seleccionados toma tiempo lineal $\mathcal{O}(n)$. Por lo tanto, la etapa de reconstrucción toma: 
+    \[ 
+    \mathcal{O}(n) +  \mathcal{O}(n) =  2 \mathcal {O}(n) = \mathcal {O}(n)  
+    \] 
+\end{enumerate} 
+Sumando ambas fases, la complejidad temporal total queda definida por el término dominante:
+\[ 
+T(n, W) = \mathcal{O}(n \times W) + \mathcal{O}(n) = \mathcal{O}(n \times W) 
+\] 
+Es importante señalar que esta complejidad es \textbf{pseudopolinomial}, dado que depende del valor numérico de la capacidad $W$ y no únicamente de la cantidad de datos de entrada $n$.
+
+
+\newpage
+\subsubsection{Set de datos usados en el análisis}
+Para evaluar el comportamiento del algoritmo se utilizaron seis instancias de
+distinto tamaño. Los conjuntos de datos fueron construidos con el archivo \texttt{crear\_mochila.py}
+
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|c}
+$n$ & $B$ \\ \hline
+5   & 10  \\
+10  & 20  \\
+20  & 40  \\
+40  & 80  \\
+60  & 120 \\
+100 & 200
+\end{tabular}
+\caption{Tamaño y beneficio objetivo de las instancias utilizadas}
+\end{table}
+
+
+\subsubsection{Tiempos de ejecución}
+Los resultados obtenidos fueron:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|c|c}
+$n$ & $B$ & Tiempo (ms) \\ \hline
+5   & 10  & 0.016521 \\
+10  & 20  & 0.061466 \\
+20  & 40  & 0.245591 \\
+40  & 80  & 0.839045 \\
+60  & 120 & 1.962985 \\
+100 & 200 & 5.578664
+\end{tabular}
+\caption{Tiempos de ejecución obtenidos para cada instancia}
+\end{table}
+
+
+A continuación se deja el gráfico que muestra los tiempos de ejecución del algoritmo propuesto usando Programación Dinámica mediante el algoritmo Alternativo.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{graficos/graf_pdalt.png}
+\end{figure}
+
+\newpage
+\subsubsection{Conclusiones finales}
+\textbf{Relación entre los resultados y la complejidad teórica:} Los tiempos obtenidos muestran un crecimiento compatible con la complejidad $\mathcal{O}(n \times B)$, donde $B$ representa el beneficio objetivo a alcanzar.
+
+\textbf{Optimalidad de la solución:} Esta variante de programación dinámica garantiza encontrar el mínimo peso necesario para alcanzar un determinado beneficio.
+
+\textbf{Complejidad y comportamiento:} La complejidad del algoritmo es pseudopolinomial al depender del valor numérico del beneficio máximo $B$. Por esta razón, cuando los beneficios de los elementos toman valores muy elevados, la tabla de estados crece considerablemente y el tiempo de ejecución aumenta, independientemente de que la cantidad de elementos $n$ sea reducida.

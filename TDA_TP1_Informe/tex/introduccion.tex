@@ -1,0 +1,28 @@
+\section{Introducción}
+En este trabajo se aborda el estudio y la resolución de un problema clásico de optimización: el \textbf{Problema de la Mochila}. El problema consiste en seleccionar, a partir de un conjunto de $n$ elementos donde cada elemento $i$ posee un peso $w_i$ y un beneficio o valor $v_i$, un subconjunto que maximice el beneficio total obtenido sin superar la capacidad máxima $W$ permitida por la mochila. 
+
+Dado que la cantidad de combinaciones posibles crece significativamente a medida que aumenta la cantidad de elementos, la búsqueda de soluciones óptimas o aproximadas requiere evaluar distintas estrategias con diferentes niveles de eficiencia y precisión. Por esta razón, el propósito de este informe es llevar a cabo un análisis comparativo de 6 algoritmos con enfoques algorítmicos distintos:
+
+\begin{itemize}
+    \item \textbf{Problema 1}: Fuerza Bruta vs. Backtracking
+    \item \textbf{Problema 2}: Greedy
+    \item \textbf{Problema 3}: Programación Dinámica (planteo tradicional vs. planteo alternativo)
+    \item \textbf{Problema 4}: Programación Lineal
+\end{itemize}
+
+Para evaluar la ejecución de cada enfoque, se realizan pruebas empíricas sobre un set de datos generados a partir del script \texttt{crear\_mochila.py}. Cada algoritmo es analizado en detalle a partir de sus \textbf{supuestos, diseño, seguimiento, complejidad y tiempo de ejecución}, contrastando las mediciones de tiempo reales frente a sus curvas teóricas. Por último, se presenta una conclusión comparativa global que enfrenta el rendimiento de los 6 modelos en los rangos de entrada en los que se realizó la ejecución. 
+
+\section{Supuestos Generales}
+\label{sec:Sección 2}
+Para evitar repeticiones a lo largo del informe, en esta sección se detallan algunas condiciones comunes que aplican a todos los algoritmos implementados. 
+
+\begin{itemize}
+    \item \textbf{Estructura de los elementos}: Cada elemento $i$ está representado mediante la tupla $(w_i, v_i)$, donde $w_i$ corresponde al peso y $v_i$ al beneficio. 
+
+    \item \textbf{Valores validos}: Los pesos satisfacen $w_i > 0$, los beneficios $v_i \ge 0$ y la capacidad máxima de la mochila $W> 0$
+    
+    \item \textbf{Sin fraccionamiento}: Los elementos no pueden fraccionarse; un elemento se incluye entero si su peso no excede la capacidad restante, o se descarta definitivamente en caso contrario. 
+    
+
+\end{itemize}
+

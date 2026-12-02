@@ -1,0 +1,219 @@
+\section{Problema 1 - Fuerza Bruta vs. Bactracking}
+
+\subsection{Fuerza Bruta}
+En esta sección se analiza la resolución del Problema de la Mochila mediante una estrategia de \textbf{Fuerza Bruta}. A diferencia de las técnicas de optimización, este enfoque explora de manera exhaustiva todo el espacio de soluciones evaluando todas las combinaciones posibles de elementos. Para cada subconjunto, el algoritmo verifica que la suma de sus pesos no supere la capacidad máxima $W$ de la mochila y selecciona aquella combinación válida que maximice el beneficio total.
+
+
+\subsubsection{Supuestos}
+Para el desarrollo y funcionamiento del algoritmo de Fuerza Bruta se asumen únicamente los supuestos generales definidos en la \hyperref[sec:Sección 2]{Sección \ref*{sec:Sección 2}}.
+
+\subsubsection{Diseño}
+
+\paragraph{Pseudocódigo}
+
+A continuación se presenta el pseudocódigo del algoritmo de Fuerza Bruta implementado:
+
+\begin{lstlisting}[language=Python]
+FUNCION fuerza_bruta(elementos, W):
+    _, solucion = fuerza_bruta_rec(elementos, 0, 0, [], 0, [], W, 0)
+    DEVOLVER solucion
+
+
+FUNCION fuerza_bruta_rec(elementos, v_parcial, w_parcial, sol_parcial, v_total, sol_total, W, i):
+    SI i == LARGO(elementos) ENTONCES
+        SI w_parcial <= W Y v_parcial > v_total ENTONCES
+            DEVOLVER v_parcial, copia(sol_parcial)
+        DEVOLVER v_total, sol_total
+
+    sol_parcial.agregar(elementos[i])
+    v_total, sol_total = fuerza_bruta_rec(elementos, v_parcial + elementos[i][1], w_parcial + elementos[i][0], sol_parcial, v_total, sol_total, W, i + 1)
+    sol_parcial.sacar_ultimo()
+    DEVOLVER fuerza_bruta_rec(elementos, v_parcial, w_parcial, sol_parcial, v_total, sol_total, W, i + 1)
+
+\end{lstlisting}
+
+\paragraph{Estructuras de Datos}
+\begin{itemize} 
+    \item \textbf{Lista de entrada (\texttt{elementos}):} Contiene las tuplas de \texttt{($w_i$,$v_i$)} que representan el conjunto inicial de elementos. 
+    \item \textbf{Lista auxiliar de combinación actual(\texttt{sol\_parcial}):} Utilizada como pila para ir construyendo las distintas combinaciones de elementos a lo largo de las llamadas recursivas (apilando y desapilando)
+    \item \textbf{Lista de mejor solución (\texttt{sol\_total}):} Almacena la copia del subconjunto de elementos encontrado que genere el mayor beneficio válido hasta el momento.
+\end{itemize}
+
+
+\newpage
+\subsubsection{Seguimiento}
+
+Para el seguimiento de este problema vamos a considerar la siguiente lista de elementos y la siguiente capacidad máxima:
+
+\[
+elementos = \{(8,12),\ (6,10),\ (4,8)\} \quad W = 10
+\]
+
+A diferencia del algoritmo Greedy, Fuerza Bruta no ordena los elementos ni descarta ninguno de antemano: los recorre en el orden en que están en la lista, y para cada uno evalúa primero la decisión de tomarlo y luego la de no tomarlo.
+
+\begin{figure}[H] 
+    \centering 
+    \includegraphics[width=1.0\textwidth]{graficos/seg_fb.png}
+    \caption{Árbol resultante del seguimiento de Fuerza Bruta (elementos = \{(8,12),\ (6,10),\ (4,8)\};  W = 10).}
+\end{figure}
+
+Inicialmente:
+\[
+sol\_parcial = \varnothing, \qquad w\_parcial = 0, \qquad v\_parcial = 0, 
+\]
+\[
+\qquad i = 0, \qquad v\_total = 0, \qquad sol\_total = \varnothing
+\]
+
+\subsubsection*{Paso 1: $i=0$, elemento $(8,12)$} 
+
+Se toma la decisión de incluir el elemento: se ejecuta \texttt{sol\_parcial.agregar((8,12))} y se realiza la llamada recursiva con $i+1$. La solución parcial, el peso y el beneficio quedan:
+
+\[
+sol\_parcial = [(8,12)], \quad w\_parcial = 8, \quad v\_parcial = 12
+\]
+
+\subsubsection*{Paso 2: $i=1$, elemento $(6,10)$}
+
+Se toma la decisión de incluir el elemento: se ejecuta \texttt{sol\_parcial.agregar((6,10))}. La solución parcial, el peso y el beneficio quedan:
+
+\[
+sol\_parcial = [(8,12),(6,20)], \quad w\_parcial = 14, \quad v\_parcial = 22
+\]
+
+\subsubsection*{Paso 3: $i=2$, elemento $(4,8)$}
+
+Se toma la decisión de incluir el elemento: se ejecuta \texttt{sol\_parcial.agregar((4,8))}. La solución parcial, el peso y el beneficio quedan:
+
+\[
+sol\_parcial = [(8,12),(6,10),(4,8)], \quad w\_parcial = 18, \quad v\_parcial = 30
+\]
+
+\subsubsection*{Paso 4 (caso base): $i=3=LARGO(elementos)$}
+
+Verificamos si el peso acumulado supera la capacidad máxima:
+
+\[
+w\_parcial = 18 > 10 = W
+\]
+
+Como no se cumple $w\_parcial \le W$, la condición completa es falsa y no se evalúa la mejora del beneficio. La llamada devuelve $v\_total$ y $sol\_total$ sin modificarlos:
+
+\[
+v\_total = 0, \qquad sol\_total = \varnothing
+\]
+
+\subsubsection*{Paso 5: se deshace la última decisión}
+
+Se ejecuta \texttt{sol\_parcial.sacar\_ultimo()}, quedando $sol\_parcial = [(8,12),(6,10)]$. Se explora ahora la decisión de no incluir $(4,8)$, llamando a la función con $i=3$ sin modificar el peso ni el beneficio: $w\_parcial=14$, $v\_parcial=22$.
+
+\subsubsection*{Paso 6 (caso base): $i=3$}
+
+Verificamos si el peso acumulado supera la capacidad máxima:
+
+\[
+w\_parcial = 14 > 10 = W
+\]
+
+Verificamos si el beneficio acumulado supera al mejor beneficio encontrado hasta el momento:
+
+\[
+v\_parcial = 32 > 0 = v\_total
+\]
+
+Como no se cumple $w\_parcial \le W$, la condición completa es falsa y no se evalúa la mejora del beneficio. La llamada devuelve $v\_total$ y $sol\_total$ sin modificarlos:
+
+\[
+v\_total = 0, \qquad sol\_total = \varnothing
+\]
+
+Este mismo procedimiento —tomar, explorar en profundidad, deshacer y evaluar la rama no tomar— se repite para el resto del árbol de decisiones. Las hojas restantes producen las combinaciones $[(8,12), (4,8)]$ (peso $12$, beneficio $20$), $[(8,12)]$ (peso $8$, beneficio $12$), $[(6,10),(4,8)]$ (peso $10$, beneficio $18$), $[(6,10)]$ (peso $6$, beneficio $10$), $[(4,8)]$ (peso $4$, beneficio $8$) y $\varnothing$ (peso $0$, beneficio $0$). La combinación $[(8, 12), (4, 8)]$ supera la capacidad máxima, por lo que no se actualiza la mejor solución. Luego, $[(8, 12)]$ es válida y supera al mejor beneficio encontrado hasta ese punto $(12 > 0)$, por lo que se actualiza la solución. Más adelante, $[(6, 10), (4, 8)]$ también es válida y mejora el beneficio $(18 > 12)$, por lo que la solución se actualiza una vez más y ya no vuelve a cambiar.
+
+
+
+Al finalizar el recorrido completo del árbol —$2^3=8$ hojas en total— y no quedar más decisiones por deshacer, el algoritmo devuelve:
+
+\[
+\boxed{solucion = \{(6,10),(4,8)\}}, \qquad beneficio\_total = 18
+\]
+
+\subsubsection{Análisis de complejidad}
+A continuación se analiza la complejidad temporal del algoritmo propuesto para la resolución del problema.
+
+\begin{itemize} 
+    \item \textbf{Cantidad de decisiones}: Para cada tupla ($w_i$, $v_i$) $\in$ \texttt{elementos}, existen siempre dos posibilidades en cada nivel recursivo: incluir el elemento en \texttt{sol\_parcial} o no incluirlo. No se realiza ninguna comprobación de capacidad intermedia, por lo que ambas ramas se exploran de forma incondicional. 
+    
+    \item \textbf{Combinación de posibilidades}: Asumiendo que la lista \texttt{elementos} tiene una longitud definida como $n$, y dado que para cada uno de los $n$ elementos se toman siempre 2 decisiones sin evaluar condiciones de corte, la cantidad total de combinaciones evaluadas en el árbol recursivo queda expresada como: 
+    \[
+    \underbrace{2 \times 2 \times \dots \times 2}_{n \text{ veces}} = 2^n 
+    \]
+
+\end{itemize}
+
+ Dado que no existe ningún mecanismo de poda durante el recorrido recursivo, la comprobación de la capacidad ($w\_parcial \le W$) se efectúa exclusivamente al alcanzar el caso base ($i == len(elementos)$). Esto obliga al algoritmo a explorar siempre el árbol de decisión binario completo, independientemente del valor de $W$. Por lo tanto, la complejidad temporal queda definida como: 
+ \[ 
+ T(n) = \mathcal{O}(2^n) 
+ \] 
+
+\subsubsection{Set de datos usados en el análisis}
+
+Para analizar cómo varía el tiempo de ejecución del algoritmo de \textit{fuerza bruta} con el tamaño de entrada, se utilizaron tres conjuntos de $N=5$, $N=15$ y $N=20$ elementos. Dado que la complejidad de este algoritmo es exponencial, se optó por tamaños considerablemente menores a los usados en el análisis del algoritmo Greedy, ya que valores mayores de $N$ vuelven impracticable la ejecución. Cada elemento se representa mediante el par $(peso_i, beneficio_i)$.
+
+\begin{itemize}
+    \item \textbf{Set 1 ($N=5$, $W=11$):} \\
+    \texttt{elementos} = $[(2,2),\allowbreak (5,9),\allowbreak (4,6),\allowbreak (2,23),\allowbreak (9,4)]$
+
+    \item \textbf{Set 2 ($N=15$, $W=41$):} Conserva los elementos del Set 1 y agrega diez elementos. \\
+    \texttt{elementos} = $[(2,2),\allowbreak (5,9),\allowbreak (4,6),\allowbreak (2,23),\allowbreak (9,4),\allowbreak (10,15),\allowbreak (1,2),\allowbreak (2,8),\allowbreak (4,18),\allowbreak (10,2),\allowbreak (9,8),\allowbreak (9,15),\allowbreak (4,16),\allowbreak (10,10),\allowbreak (1,26)]$
+
+    \item \textbf{Set 3 ($N=20$, $W=53$):} Conserva los elementos del Set 2 y agrega otros cinco. \\
+    \texttt{elementos} = $[(2,2),\allowbreak (5,9),\allowbreak (4,6),\allowbreak (2,23),\allowbreak (9,4),\allowbreak (10,15),\allowbreak (1,2),\allowbreak (2,8),\allowbreak (4,18),\allowbreak (10,2),\allowbreak (9,8),\allowbreak (9,15),\allowbreak (4,16),\allowbreak (10,10),\allowbreak (1,26),\allowbreak (3,24),\allowbreak (7,12),\allowbreak (5,6),\allowbreak (4,26),\allowbreak (6,5)]$
+\end{itemize}
+
+\subsubsection{Tiempos de ejecución}
+
+A continuación se presentan los tiempos de ejecución del algoritmo de \textit{fuerza bruta} para los tres sets de datos previamente descritos. En cada caso se midió únicamente la ejecución del algoritmo; la preparación de los elementos quedó fuera de la región cronometrada.
+
+Debido al crecimiento exponencial del algoritmo, no resulta práctico repetir cada medición cien mil veces como en el caso Greedy. En su lugar, cada set se ejecutó en una cantidad reducida de repeticiones —nueve para el Set 1, cinco para el Set 2 y tres para el Set 3— y se tomó la mediana de esos valores.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{Set} & \textbf{Elementos ($n$)} & \textbf{Capacidad ($W$)} & \textbf{Combinaciones ($2^n$)} & \textbf{Tiempo(ms)} \\
+        \hline
+        Set 1 & 5  & 11 & 32       & 0.00670 \\
+        \hline
+        Set 2 & 15 & 41 & 32.768   & 0.00608 \\
+        \hline
+        Set 3 & 20 & 53 & 1.048.576 & 0.19662 \\
+        \hline
+    \end{tabular}
+    \caption{Tiempos de ejecución del algoritmo de fuerza bruta para los tres sets de datos}
+    \label{tab:tiempos-fuerza-bruta}
+
+Además de los tres sets, se midieron tamaños intermedios ($n=8,10,12,14,16,18$) para visualizar mejor la tendencia.
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{graficos/grafico_fb.png}
+    \caption{Tiempo de ejecución vs. cantidad de elementos, en escala lineal}
+    \label{fig:tiempos-fuerza-bruta}
+\end{figure}
+
+
+Como muestra la Figura~\ref{fig:tiempos-fuerza-bruta}, en escala lineal se aprecia con claridad la forma característica de una función exponencial: el tiempo de ejecución permanece casi imperceptible para los primeros valores de $N$ y luego se dispara abruptamente a partir de $N=16$, alcanzando cerca de $200\,$ms para $N=20$. Este comportamiento es coherente con la ausencia total de poda: al no descartar ninguna rama del árbol de decisión, el algoritmo siempre explora las $2^N$ combinaciones posibles.
+
+La complejidad temporal $O(2^N)$ se obtiene del análisis del algoritmo: cada uno de los $N$ elementos genera dos ramas recursivas sin ninguna condición de corte intermedia. La curva roja de referencia, ajustada a partir de la última medición, prácticamente coincide con los nueve puntos medidos a lo largo de todo el rango, lo que respalda empíricamente el crecimiento exponencial esperado.
+
+\subsubsection{Conclusiones finales}
+\begin{itemize}
+\item \textbf{Ausencia de poda:} El algoritmo no evalúa la capacidad de la mochila hasta llegar a una hoja del árbol de decisión. Esto implica que se sigue explorando en profundidad incluso cuando una combinación parcial ya superó la capacidad máxima, lo que representa trabajo computacional que termina siendo descartado sin ninguna utilidad.
+
+\item \textbf{Comparación con Backtracking:} Una estrategia de Backtracking recorrería el mismo árbol de decisiones binario, pero incorporando una condición de corte del estilo $w\_parcial > W \Rightarrow$ DEVOLVER, evaluada en cada nodo antes de continuar la recursión. Esa única diferencia le permitiría descartar de inmediato cualquier rama que ya superó la capacidad, sin necesidad de llegar hasta una hoja para descubrirlo.
+
+\item \textbf{Misma cota en el peor caso, distinto comportamiento práctico:} La incorporación de la poda no modifica la cota teórica en el peor caso, ya que si ningún elemento excede a $W$ individualmente el árbol completo podría seguir siendo necesario y la complejidad seguiría siendo $\mathcal{O}(2^n)$. Sin embargo, en la práctica Backtracking reduce significativamente la cantidad de nodos visitados, al evitar expandir subárboles enteros que ya son inválidos desde una etapa temprana.
+
+\item \textbf{Optimalidad sin cambios:} Ambas estrategias garantizan encontrar la solución óptima, ya que ninguna descarta una combinación que podría ser válida. La poda de Backtracking solo elimina ramas que ya son inválidas con certeza, por lo que la corrección del algoritmo no se ve afectada; lo único que cambia es la cantidad de trabajo redundante que se evita.
+\end{itemize}

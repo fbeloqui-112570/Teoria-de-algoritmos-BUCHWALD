@@ -1,0 +1,413 @@
+% Este archivo esta pensado para incluirse desde main.tex mediante:
+% \input{tex/prog_lineal}
+%
+% La siguiente envoltura solo se activa al compilar este archivo de forma
+% independiente. Cuando se incluye desde main.tex, se utiliza el preambulo y el
+% estilo de listados definidos alli.
+\newif\ifcompilacionindependiente
+\ifdefined\section
+  \compilacionindependientefalse
+\else
+  \compilacionindependientetrue
+\fi
+\ifcompilacionindependiente
+  \documentclass[11pt,a4paper]{article}
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage[spanish]{babel}
+  \usepackage{amsmath,amssymb}
+  \usepackage{xcolor}
+  \usepackage{graphicx}
+  \usepackage{listings}
+  \definecolor{codegray}{rgb}{0.5,0.5,0.5}
+  \definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+  \lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    numberstyle=\tiny\color{codegray},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showstringspaces=false,
+    tabsize=2
+  }
+  \lstset{style=mystyle}
+  \begin{document}
+\fi
+
+\section{Problema 4 - Programación Lineal}
+
+En esta sección se analiza la resolución del Problema de la Mochila mediante
+programación lineal entera. Para cada elemento se define una variable de decisión
+binaria que indica si este se incorpora o no a la mochila. Luego, se maximiza la
+suma de los beneficios de los elementos seleccionados, imponiendo que la suma de
+sus pesos no supere la capacidad máxima. El modelo se implementa con la biblioteca
+PuLP y se resuelve mediante el solver CBC.
+
+\subsection{Supuestos}
+
+Además de los supuestos generales establecidos en la Sección 2, para el
+funcionamiento del algoritmo desarrollado también se establece:
+
+\begin{itemize}
+  \item \textbf{Decisión binaria:} para cada elemento $i$ se define una variable
+  $x_i\in\{0,1\}$. El valor $x_i=1$ indica que el elemento se incluye en la
+  mochila, mientras que $x_i=0$ indica que se descarta. Por lo tanto, no se
+  admite el fraccionamiento ni la selección repetida de un mismo elemento.
+
+  \item \textbf{Valores conocidos y determinísticos:} los pesos $w_i$, los
+  beneficios $v_i$ y la capacidad máxima $W$ son conocidos antes de construir
+  el modelo y no cambian durante su resolución.
+
+  \item \textbf{Aditividad:} el peso y el beneficio de una selección son la suma
+  de los pesos y beneficios individuales. No existen interacciones, dependencias
+  ni incompatibilidades adicionales entre los elementos.
+
+  \item \textbf{Elementos identificados por su posición:} cada posición de la
+  lista de entrada genera una variable independiente. En consecuencia, dos
+  elementos con la misma tupla $(w_i,v_i)$ siguen siendo dos objetos distintos y
+  ambos pueden ser seleccionados.
+
+  \item \textbf{Instancia válida:} la capacidad satisface $W\geq 0$ y todos los
+  pesos satisfacen $w_i\geq 0$. La implementación verifica estas condiciones y
+  produce un error si alguna de ellas no se cumple.
+
+  \item \textbf{Optimalidad del solver:} el algoritmo devuelve una solución
+  únicamente cuando CBC informa el estado \texttt{Optimal}. Si existe más de una
+  solución óptima, cualquiera de ellas se considera válida, por lo que no se
+  presupone un criterio de desempate particular.
+\end{itemize}
+
+\subsection{Diseño}
+
+Sea un conjunto de $n$ elementos, donde el elemento $i$ posee peso $w_i$ y
+beneficio $v_i$. Se introduce una variable binaria $x_i$ por cada elemento. El
+modelo utilizado queda definido de la siguiente forma:
+
+\begin{align*}
+  \text{maximizar}\qquad & \sum_{i=1}^{n} v_i x_i \\
+  \text{sujeto a}\qquad & \sum_{i=1}^{n} w_i x_i \leq W, \\
+                         & x_i\in\{0,1\} \qquad \forall i\in\{1,\ldots,n\}.
+\end{align*}
+
+La función objetivo representa el beneficio total de los elementos elegidos. La
+única restricción limita su peso total a la capacidad máxima de la mochila. El
+carácter binario de las variables garantiza que cada elemento se tome completo o
+se descarte.
+
+\subsubsection{Pseudocódigo}
+
+A continuación se presenta el pseudocódigo del algoritmo de Programación Lineal
+implementado:
+
+\begin{lstlisting}[style=mystyle]
+FUNCION mochila(elementos, W):
+    SI W < 0 ENTONCES
+        ERROR "La capacidad no puede ser negativa"
+
+    SI EXISTE (peso, beneficio) EN elementos TAL QUE peso < 0 ENTONCES
+        ERROR "Los pesos no pueden ser negativos"
+
+    modelo = CREAR_MODELO("mochila_01", MAXIMIZAR)
+
+    seleccion = LISTA_VACIA
+    PARA i = 0 HASTA LARGO(elementos) - 1 HACER
+        seleccion.AGREGAR(CREAR_VARIABLE_BINARIA("seleccionar_" + i))
+
+    modelo.AGREGAR_OBJETIVO(
+        SUMA(elementos[i].beneficio * seleccion[i]
+             PARA i = 0 HASTA LARGO(elementos) - 1)
+    )
+
+    modelo.AGREGAR_RESTRICCION(
+        SUMA(elementos[i].peso * seleccion[i]
+             PARA i = 0 HASTA LARGO(elementos) - 1) <= W
+    )
+
+    RESOLVER(modelo, CBC)
+
+    SI ESTADO(modelo) != OPTIMO ENTONCES
+        ERROR "No se encontro una solucion optima"
+
+    solucion = LISTA_VACIA
+    PARA i = 0 HASTA LARGO(elementos) - 1 HACER
+        SI VALOR(seleccion[i]) == 1 ENTONCES
+            solucion.AGREGAR(elementos[i])
+
+    DEVOLVER solucion
+\end{lstlisting}
+
+\subsubsection{Estructuras de Datos}
+
+\begin{itemize}
+  \item \textbf{Lista de entrada (\texttt{elementos}):} contiene las tuplas
+  $(w_i,v_i)$ que representan el peso y el beneficio de cada elemento. El índice
+  de la tupla permite relacionarla con su variable de decisión.
+
+  \item \textbf{Modelo de optimización (\texttt{modelo}):} estructura provista
+  por PuLP que almacena el sentido de optimización, la función objetivo, las
+  variables y la restricción de capacidad.
+
+  \item \textbf{Lista de variables (\texttt{selección}):} contiene una variable
+  binaria $x_i$ por cada posición de la lista de entrada. Una vez resuelto el
+  modelo, el valor de cada variable indica si el elemento correspondiente fue
+  seleccionado.
+
+  \item \textbf{Lista de solución (\texttt{solución}):} almacena las tuplas de
+  los elementos cuyas variables toman el valor $1$. Los elementos se devuelven en
+  el mismo orden en el que aparecen en la entrada.
+\end{itemize}
+
+\newpage
+\subsection{Seguimiento}
+
+Para el seguimiento se considera la siguiente lista de elementos y la capacidad
+máxima:
+
+\[
+  \text{elementos}=\{(4,12),(7,20),(6,18)\}, \qquad W=15.
+\]
+
+\textbf{Paso 1: validación de la entrada.}
+
+La capacidad es no negativa y ninguno de los pesos es negativo. Por lo tanto, la
+instancia es válida y se continúa con la construcción del modelo.
+
+\textbf{Paso 2: creación de las variables.}
+
+Se crea una variable binaria por cada posición de la lista:
+
+\[
+  x_1,x_2,x_3\in\{0,1\}.
+\]
+
+Las variables $x_1$, $x_2$ y $x_3$ representan, respectivamente, la selección de
+los elementos $(4,12)$, $(7,20)$ y $(6,18)$.
+
+\textbf{Paso 3: construcción de la función objetivo.}
+
+Usando los beneficios de los elementos, el objetivo queda definido como:
+
+\[
+  \text{maximizar}\qquad 12x_1+20x_2+18x_3.
+\]
+
+\textbf{Paso 4: construcción de la restricción de capacidad.}
+
+Usando los pesos y la capacidad máxima, se agrega la restricción:
+
+\[
+  4x_1+7x_2+6x_3\leq 15.
+\]
+
+\textbf{Paso 5: resolución del modelo.}
+
+PuLP entrega el modelo a CBC. Entre las combinaciones binarias factibles se
+encuentran:
+
+\[
+\begin{array}{c|c|c|c}
+  (x_1,x_2,x_3) & \text{Elementos seleccionados} & \text{Peso} & \text{Beneficio}\\ \hline
+  (0,0,0) & \varnothing              & 0  & 0  \\
+  (1,0,0) & \{(4,12)\}               & 4  & 12 \\
+  (0,1,0) & \{(7,20)\}               & 7  & 20 \\
+  (0,0,1) & \{(6,18)\}               & 6  & 18 \\
+  (1,1,0) & \{(4,12),(7,20)\}        & 11 & 32 \\
+  (1,0,1) & \{(4,12),(6,18)\}        & 10 & 30 \\
+  (0,1,1) & \{(7,20),(6,18)\}        & 13 & 38
+\end{array}
+\]
+
+La combinación $(1,1,1)$ no es factible porque su peso total es
+$4+7+6=17>15$. La mejor combinación factible es $(0,1,1)$, con peso total $13$
+y beneficio total $38$. En consecuencia, CBC informa el estado
+\texttt{Optimal} y las variables toman los valores:
+
+\[
+  x_1=0,\qquad x_2=1,\qquad x_3=1.
+\]
+
+\textbf{Paso 6: reconstrucción de la solución.}
+
+El algoritmo recorre las variables en el orden original y agrega los elementos
+asociados a aquellas cuyo valor es $1$. Finalmente devuelve:
+
+\[
+  \text{solución}=\{(7,20),(6,18)\},\qquad
+  \text{peso total}=13,\qquad
+  \text{beneficio total}=38.
+\]
+
+\subsection{Análisis de complejidad}
+
+Para determinar la complejidad temporal del algoritmo,
+se analizan las principales etapas en las que se divide
+su ejecución, considerando $n$ como la cantidad de
+elementos disponibles:
+
+\begin{itemize}
+
+    \item \textbf{Validación de los pesos:}
+    Se recorren los $n$ elementos para verificar que
+    ninguno tenga un peso negativo. Como se realiza
+    una única iteración, esta operación requiere
+    un tiempo $O(n)$.
+
+    \item \textbf{Creación de variables binarias:}
+    Se crea una variable binaria por cada elemento,
+    indicando si se incluye o no en la mochila.
+    Como se generan $n$ variables, esta etapa
+    requiere un tiempo $O(n)$.
+
+    \item \textbf{Construcción de la función objetivo:}
+    Se recorren los $n$ elementos para construir
+    la expresión que maximiza el beneficio total.
+    Por lo tanto, esta operación toma tiempo $O(n)$.
+
+    \item \textbf{Incorporación de las restricciones:}
+    Se construye la restricción de capacidad mediante
+    una suma que considera los pesos de los $n$
+    elementos. Esta operación requiere un tiempo $O(n)$.
+
+
+    \item \textbf{Resolucion del problema:}
+     En el peor de los casos (exploración completa del árbol de decisión), se pueden generar hasta $2^n$ nodos. Resolver el algoritmo de programación lineal en cada nodo requiere un costo polinomial de la forma $O(n^k)$, donde $k$ es un entero positivo ($k \ge 1$).
+    
+    
+
+  
+\end{itemize}
+
+Considerando las complejidades de cada etapa,
+se obtiene la siguiente expresión:
+
+
+
+
+\[
+    T(n) = O(n) +  O(2^n \cdot n^k) \quad \text{con } k \in \mathbb{Z}^+
+\]
+
+Como el término exponencial domina al lineal,
+la complejidad temporal estimada resulta:
+
+\[
+    \boxed{T(n) =  O(2^n \cdot n^k)}
+\] 
+
+\subsection{Sets de datos}
+
+Para evaluar el comportamiento del algoritmo se utilizaron seis instancias de
+distinto tamaño. Los conjuntos de datos fueron construidos explícitamente,
+manteniendo valores de peso y beneficio enteros y aumentando progresivamente
+la cantidad de elementos.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|c}
+$n$ & $W$ \\ \hline
+5   & 10  \\
+10  & 25  \\
+15  & 35  \\
+20  & 45  \\
+50  & 100 \\
+100 & 200
+\end{tabular}
+\caption{Tamaño y capacidad de las instancias utilizadas.}
+\label{tab:datasets}
+\end{table}
+
+Las instancias de mayor tamaño se construyeron manteniendo el mismo criterio de
+generación de pesos y beneficios utilizado en las instancias pequeñas. De
+esta forma, se pudo analizar el comportamiento del algoritmo para diferentes
+cantidades de elementos.
+
+\subsection{Tiempos de ejecución}
+
+Para cada instancia se midió el tiempo total necesario para ejecutar el algoritmo. Los resultados obtenidos fueron:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|c|c}
+$n$  & Tiempo (s) \\ \hline
+100    & 0.010462 \\
+500 & 0.027968 \\
+1000 & 0.115967 \\
+2000 & 0.098925 \\
+5000 & 0.218891 \\
+10000 & 0.244112 \\
+15000 & 0.603938 \\
+20000 & 0.931632 \\
+\end{tabular}
+\caption{Tiempos de ejecución obtenidos para cada instancia.}
+\label{tab:tiempos}
+\end{table}
+
+\subsection{Informe de resultados}
+
+Los tiempos obtenidos presentan variaciones entre las distintas instancias y no
+muestran un crecimiento monotónico a medida que aumenta la cantidad de
+elementos. Por ejemplo, la instancia de $n=10$ presenta un tiempo mayor que
+varias instancias de mayor tamaño.
+
+Esto no permite concluir, a partir de las mediciones realizadas, que el tiempo
+de ejecución crezca linealmente con $n$. La construcción del modelo y la
+reconstrucción de la solución sí tienen costo $O(n)$, pero la etapa de resolución
+de la mochila 0/1 constituye la parte de optimización del problema y no puede
+caracterizarse como lineal en el caso general.
+
+En las instancias evaluadas, los tiempos se mantienen en un rango reducido,
+incluso para $n=100$. Esto indica que las instancias utilizadas son pequeñas y
+pueden ser resueltas rápidamente, pero estos resultados experimentales no
+permiten extrapolar el comportamiento a instancias de mayor tamaño ni
+determinar por sí solos la complejidad asintótica del solver.
+
+Por lo tanto, los resultados permiten distinguir entre el costo lineal de las
+etapas de construcción y reconstrucción y el costo de la etapa de optimización,
+que es el que determina principalmente el comportamiento del algoritmo
+completo.
+
+\subsection{Gráfico de resultados}
+
+La siguiente figura representa los tiempos de ejecución medidos para cada
+instancia. Se muestran los valores experimentales obtenidos, sin imponer una
+curva lineal o exponencial, ya que las mediciones realizadas no permiten
+determinar por sí solas la complejidad asintótica de la etapa de resolución.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=1.0\textwidth]{../graficos/tiempos_prog_lineal_20000_ajuste_lineal.png}
+\caption{Tiempos de ejecución medidos en función de la cantidad de elementos.}
+\label{fig:tiempos_mochila}
+\end{figure}
+
+\newpage
+
+
+\subsection{Conclusiones Finales}
+Mediante el análisis en base a las cotas teóricas propuestas y los resultados obtenidos mediante los graficos podemos remarcar los siguientes puntos importantes:
+
+\item \textbf{Divergencia entre el caso teórico y el comportamiento práctico:}
+  La cota teórica de referencia, $O(2^n \cdot n^k)$, sirve para ilustrar el límite superior teórico; sin embargo, el tiempo medido muestra una pendiente mucho más moderada, cercana a un crecimiento subexponencial o casi polinomial en el rango de datos evaluado ($n \in [0, 20000]$).
+
+\item \textbf{Efectividad de las técnicas de poda (Branch and Bound):}
+demuestra el impacto de los mecanismos de optimización del solver. En la práctica, el algoritmo descarta la enorme mayoría de las ramas del árbol de exploración sin tener que evaluarlas, evitando un crecimiento exponencial.
+
+
+
+
+
+
+
+
+
+
+
+
+\ifcompilacionindependiente
+  \end{document}
+\fi
+
+
+

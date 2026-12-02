@@ -1,0 +1,260 @@
+\section{Problema 2 - Greedy}
+En esta sección se analiza la resolución del Problema de la Mochila mediante una estrategia \textbf{Greedy}. A diferencia de las técnicas exhaustivas, los algoritmos greedy toman decisiones locales optimas en cada paso para alcanzar una solución global aproximada a la optima. En este caso, en cada iteración se toma el elemento de mayor valor por unidad de peso, verificando que no se supere la capacidad máxima de la mochila. 
+
+Dado que de esta forma la solución puede alejarse drásticamente del optimo, se diseño una versión del problema en donde se incorpora la evaluación del \textbf{elemento critico}. Esta modificación le otorga al algoritmo una \textbf{garantía de calidad $1/2$}. lo que asegura que la solución obtenida es, por lo menos, la mitad de buena que lo que alcanzaría la solución optima.
+
+\subsection{Supuestos}
+Además de los supuestos generales establecidos en la \hyperref[sec:Sección 2]{Sección \ref*{sec:Sección 2}}, para el funcionamiento del algoritmo desarrollado también se establece:
+\begin{itemize} 
+    
+    \item \textbf{Criterio de Selección}: El algoritmo calcula el valor de cada elemento por unidad de peso mediante la división $\frac{v_i}{w_i}$. Los elementos se ordenan de forma decreciente y recorren en dicho orden. 
+
+\end{itemize}
+
+\subsection{Diseño}
+
+\subsubsection{Pseudocódigo}
+A continuación se presenta el pseudocódigo del algoritmo Greedy implementado:
+
+\begin{lstlisting}[language=Python]
+FUNCION mochila(elementos, W): 
+    ordenados = ORDENAR(elementos, valor/peso, decreciente)
+    solucion_greedy = []
+    peso_acumulado = 0
+    beneficio_greedy = 0
+    elemento_critico = None
+
+    POR CADA elemento EN ordenados HACER
+        peso, beneficio = elemento
+        SI peso_acumulado + peso <= W ENTONCES
+            solucion_greedy.AGREGAR(elemento)
+            peso_acumulado +=  peso
+            beneficio_greedy += beneficio
+        SINO:
+            SI elemento_critico es None Y peso <= W ENTONCES
+                elemento_critico = elemento
+
+    SI elemento_critico NO ES None Y elemento_critico[1] > beneficio_greedy ENTONCES
+        DEVOLVER [elemento_critico]
+    DEVOLVER solucion_greedy
+\end{lstlisting}
+
+\newpage
+\subsubsection{Estructuras de Datos}
+\begin{itemize} 
+    \item \textbf{Lista de entrada (\texttt{elementos}):} Contiene las tuplas de \texttt{(peso, beneficio)} que representan el conjunto inicial de elementos. 
+    \item \textbf{Lista auxiliar (\texttt{ordenados}):} Lista de tuplas reordenadas de mayor a menor según el cociente de $\frac{v_i}{w_i}$.
+    \item \textbf{Lista de solución (\texttt{solucion}):} Lista donde se almacenan las tuplas de los elementos seleccionados. 
+\end{itemize}
+
+\subsection{Seguimiento}
+
+Para el seguimiento de este problema vamos a considerar la siguiente lista de elementos y la siguiente capacidad máxima:
+
+\[
+Elementos = \{(1,4), (1,3), (1,8), (5,30), (1,2)\} \quad W = 5
+\]
+
+El algoritmo ordena los elementos en forma decreciente según la relación
+$\frac{beneficio_i}{peso_i}$. Para identificarlos en las figuras, los denominamos A, B, C, D y E, respectivamente.
+
+\begin{figure}[H] 
+    \centering 
+    \includegraphics[width=0.8\textwidth]{graficos/elementos_greedy.png}
+\end{figure}
+
+Por lo tanto, el orden de ejecución es:
+
+\[
+C>D>A>B>E
+\]
+
+Inicialmente:
+\[
+solucion\_greedy = \varnothing,
+\qquad
+peso\_acumulado = 0,
+\]
+\[
+beneficio\_greedy = 0,
+\qquad
+elemento\_critico = \varnothing
+\]
+
+\subsubsection*{Paso 1: elemento $(1,8)$}
+
+Verificamos si al agregar el elemento la mochila supera su capacidad máxima: 0 + 1 = 1 $\leq$ 5. Entonces se agrega a la solución y se suma el peso y el beneficio
+
+\begin{figure}[H] 
+    \centering 
+    \includegraphics[width=0.77\textwidth]{graficos/paso1_greedy.png}
+\end{figure}
+
+
+\subsubsection*{Paso 2: elemento $(5,30)$}
+
+Verificamos si al agregar el elemento la mochila supera su capacidad máxima: $1 + 5 = 6 > 5$. Como no
+había ningún elemento crítico guardado y su peso individual cumple $5 \leq W$, se guarda $D$ como elemento
+crítico. La solución greedy, el peso y el beneficio acumulados no cambian.
+
+\begin{figure}[H] 
+    \centering 
+    \includegraphics[width=0.8\textwidth]{graficos/paso2_greedy.png}
+\end{figure}
+
+\subsubsection*{Paso 3: elemento $(1,4)$}
+
+Verificamos si al agregar el elemento la mochila supera su capacidad máxima: $1 + 1 = 2 \leq 5$. Entonces se
+agrega a la solución y se suma el peso y el beneficio, quedando:
+
+\begin{figure}[H] 
+    \centering 
+    \includegraphics[width=0.8\textwidth]{graficos/paso3_greedy.png}
+\end{figure}
+
+\[
+solucion\_greedy = [(1,8), (1,4)]
+\]
+
+\subsubsection*{Paso 4: elemento $(1,3)$}
+
+Verificamos si al agregar el elemento la mochila supera su capacidad máxima: $2 + 1 = 3 \leq 5$. Entonces se
+agrega a la solución y se suma el peso y el beneficio, quedando:
+
+\begin{figure}[H] 
+    \centering 
+    \includegraphics[width=0.8\textwidth]{graficos/paso4_greedy.png}
+\end{figure}
+
+\[
+solucion\_greedy = [(1,8), (1,4), (1,3)]
+\]
+
+
+\subsubsection*{Paso 5: elemento $(1,2)$}
+
+Verificamos si al agregar el elemento la mochila supera su capacidad máxima: $3 + 1 = 4 \leq 5$. Entonces se
+agrega a la solución y se suma el peso y el beneficio, quedando:
+
+\begin{figure}[H] 
+    \centering 
+    \includegraphics[width=0.8\textwidth]{graficos/paso5_greedy.png}
+\end{figure}
+
+\[
+solucion\_greedy = [(1,8), (1,4), (1,3), (1,2)]
+\]
+
+
+\subsubsection*{Comparación con el elemento crítico}
+
+Un vez que se termina de recorrer todo el arreglo de elementos ordenados se hace una ultima verificación en donde se compara el $beneficio\_greedy$ acumulado y el $beneficio$ que aporta el elemento critico por si solo. 
+El beneficio del elemento crítico es:
+
+\[
+elemento\_critico[1] = 30 \quad y \quad beneficio\_greedy = 17
+\]
+
+Como:
+
+\[
+30 > 17
+\]
+
+el algoritmo descarta la solución greedy acumulada y devuelve únicamente el elemento crítico:
+
+\[
+\boxed{solucion = \{(5,30)\}}
+\]
+
+
+\subsection{Análisis de complejidad}
+Para determinar la complejidad temporal del algoritmo, se analizan las etapas principales en las que se divide su ejecución:
+
+\begin{enumerate} 
+    \item \textbf{Cálculo de densidades y ordenamiento:} Para un conjunto de $n$ elementos, calcular el valor por unidad de peso $\frac{v_i}{w_i}$ de cada uno toma tiempo $O(n)$. Luego, ordenar la lista de mayor a menor según esta relación requiere $O(n\ log\ n)$ utilizando un algoritmo de ordenamiento eficiente (como Timsort). 
+    \item \textbf{Recorrido de la lista:} Se realiza una única iteración sobre los $n$ elementos ordenados. En cada paso se realiza una comprobación de capacidad y una suma, operaciones que se ejecutan en tiempo constante $\mathcal{O}(1)$. Por lo tanto, el bucle completo toma tiempo $\mathcal{O}(n)$. 
+    
+    \item \textbf{Evaluación de la garantía $1/2$:} Al finalizar el recorrido, la comparación final entre el beneficio acumulado por la estrategia voraz y el beneficio del elemento crítico se ejecuta en tiempo constante $\mathcal{O}(1)$.
+\end{enumerate}
+
+Sumando estas etapas, la complejidad temporal total queda determinada por el término dominante: 
+\[
+T(n) = \mathcal{O}(n\ log\ n) + \mathcal{O}(n) + \mathcal{O}(1) = \mathcal{O}(n\ log\ n)
+\]
+
+\subsection{Análisis de la Garantía de Calidad $1/2$}
+En el Problema de la Mochila, la estrategia Greedy tradicional que utiliza el valor por unidad de peso ($\frac{v_i}{w_i}$) puede dar un resultado muy alejado del óptimo si se presenta un elemento de gran volumen y alto beneficio que queda afuera por falta de espacio.
+
+Por ejemplo, con una capacidad $W = 100$ y dos elementos:
+\begin{itemize}
+    \item Elemento A: $(w_1 = 1, v_1 = 2) \rightarrow$ valor por unidad de peso: 2.
+    \item Elemento B: $(w_2 = 100, v_2 = 100) \rightarrow$ valor por unidad de peso: 1.
+\end{itemize}
+
+El algoritmo  selecciona el Elemento A ($v=2$) y agota el espacio para el B, mientras que la solución óptima es tomar el B ($v=100$). En este escenario, la relación entre lo obtenido y el óptimo es apenas del $2\%$.
+
+Para solucionar esto y asegurar formalmente una garantía de aproximación de $1/2$, se aplica una modificación al algoritmo para que identifique el \texttt{elemento\_critico}, definido como el primer elemento en la lista ordenada que no entra en la mochila por falta de espacio restante pero cuyo peso individual cumple $w_{critico} \le W$. Finalmente, se compara el resultado de la estrategia Greedy tradicional contra el beneficio individual del elemento critico, retornando el máximo entre ambos:
+
+
+En el ejemplo anterior, al comparar $v_{greedy} = 2$ contra el mejor elemento individual $v_2 = 100$, el algoritmo selecciona el Elemento B, obteniendo $100$ y garantizando no quedar nunca por debajo de la mitad del valor óptimo.
+
+
+\subsection{Set de datos}
+
+Para analizar cómo varía el tiempo de ejecución del algoritmo \textit{greedy} con el tamaño de entrada, se utilizaron tres conjuntos de $n=5$, $n=25$ y $N=50$ elementos. Cada elemento se representa mediante el par $(peso_i, beneficio_i)$.
+
+\begin{itemize}
+    \item \textbf{Set 1 ($N=5$, $W=5$):} Corresponde al ejemplo utilizado en el seguimiento del algoritmo. \\
+    \texttt{elementos} = $[(1,8),\allowbreak (5,30),\allowbreak (1,4),\allowbreak (1,3),\allowbreak (1,2)]$
+
+    \item \textbf{Set 2 ($N=25$, $W=25$):} Conserva los elementos del Set 1 y agrega veinte elementos. \\
+    \texttt{elementos} = $[(1,8),\allowbreak (5,30),\allowbreak (1,4),\allowbreak (1,3),\allowbreak (1,2),\allowbreak (8,13),\allowbreak (6,24),\allowbreak (4,6),\allowbreak (2,17),\allowbreak (9,28),\allowbreak (7,10),\allowbreak (5,21),\allowbreak (3,3),\allowbreak (1,14),\allowbreak (8,25),\allowbreak (6,7),\allowbreak (4,18),\allowbreak (2,29),\allowbreak (9,11),\allowbreak (7,22),\allowbreak (5,4),\allowbreak (3,15),\allowbreak (1,26),\allowbreak (8,8),\allowbreak (6,19)]$
+
+    \item \textbf{Set 3 ($N=50$, $W=50$):} Conserva los elementos del Set 2 y agrega otros veinticinco. \\
+    \texttt{elementos} = $[(1,8),\allowbreak (5,30),\allowbreak (1,4),\allowbreak (1,3),\allowbreak (1,2),\allowbreak (8,13),\allowbreak (6,24),\allowbreak (4,6),\allowbreak (2,17),\allowbreak (9,28),\allowbreak (7,10),\allowbreak (5,21),\allowbreak (3,3),\allowbreak (1,14),\allowbreak (8,25),\allowbreak (6,7),\allowbreak (4,18),\allowbreak (2,29),\allowbreak (9,11),\allowbreak (7,22),\allowbreak (5,4),\allowbreak (3,15),\allowbreak (1,26),\allowbreak (8,8),\allowbreak (6,19),\allowbreak (4,30),\allowbreak (2,12),\allowbreak (9,23),\allowbreak (7,5),\allowbreak (5,16),\allowbreak (3,27),\allowbreak (1,9),\allowbreak (8,20),\allowbreak (6,2),\allowbreak (4,13),\allowbreak (2,24),\allowbreak (9,6),\allowbreak (7,17),\allowbreak (5,28),\allowbreak (3,10),\allowbreak (1,21),\allowbreak (8,3),\allowbreak (6,14),\allowbreak (4,25),\allowbreak (2,7),\allowbreak (9,18),\allowbreak (7,29),\allowbreak (5,11),\allowbreak (3,22),\allowbreak (1,4)]$
+\end{itemize}
+
+\subsection{Tiempos de ejecución}
+
+A continuación se presentan los tiempos de ejecución del algoritmo \textit{greedy} para los tres sets de datos previamente descritos. En cada caso se midió únicamente la ejecución del algoritmo; la preparación de los elementos quedó fuera de la región cronometrada.
+
+Para reducir la influencia de variaciones del sistema, cada set se ejecutó en nueve series de 100.000 repeticiones. Se calculó el tiempo promedio por ejecución de cada serie y se tomó la mediana de esos nueve valores.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Set} & \textbf{Elementos ($n$)} & \textbf{Capacidad ($W$)} & \textbf{Tiempo mediano (ms)} \\
+        \hline
+        Set 1 & 5  & 5  & 0,806 \\
+        \hline
+        Set 2 & 25 & 25 & 2,680 \\
+        \hline
+        Set 3 & 50 & 50 & 5,278 \\
+        \hline
+    \end{tabular}
+    \caption{Tiempos de ejecución del algoritmo greedy para los tres sets de datos.}
+    \label{tab:tiempos-greedy}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{graficos/grafico_greedy.png}
+    \caption{Tiempo de ejecución en función de la cantidad de elementos. Los puntos azules representan las mediciones y la línea roja, una curva de referencia proporcional a $n\log_2 n$.}
+    \label{fig:tiempos-greedy}
+\end{figure}
+
+Como muestra la Figura~\ref{fig:tiempos-greedy}, el tiempo de ejecución aumenta con la cantidad de elementos: pasa de $0,806\,\m$ms para $n=5$ a $5,278\,\m$ms para $n=50$. Este crecimiento es coherente con el trabajo adicional que requiere ordenar y recorrer conjuntos cada vez más grandes.
+
+La complejidad temporal $O(n\log n)$ se obtiene del análisis del algoritmo: el ordenamiento inicial requiere $O(n\log n)$ y el recorrido posterior requiere $O(n)$. La curva roja permite visualizar ese orden de crecimiento como referencia, pero las tres mediciones por sí solas no constituyen una demostración empírica de la complejidad.
+
+\subsection{Conclusiones finales}
+\begin{itemize}
+\item \textbf{Comparación con el elemento crítico:} La incorporación del elemento crítico permite mejorar la solución greedy tradicional en aquellos casos donde un único elemento proporciona un beneficio mayor que el conjunto construido mediante la selección por relación beneficio-peso. Esta comparación se realiza en tiempo constante y, por lo tanto, no modifica la complejidad temporal del algoritmo.
+
+\item \textbf{Calidad de la solución:} Si bien la estrategia greedy permite obtener una solución de manera rápida, no garantiza que esta sea óptima. El Set 3 demuestra esta limitación, ya que el algoritmo obtiene un beneficio de $5$, mientras que la combinación óptima alcanza un beneficio de $6$.
+
+\item \textbf{Relación entre eficiencia y optimalidad:} El algoritmo resulta considerablemente más eficiente que los enfoques exhaustivos, debido a que no analiza todas las combinaciones posibles. Sin embargo, esta reducción del tiempo de ejecución se obtiene a cambio de renunciar a la garantía de encontrar siempre la solución óptima.
+
+\end{itemize}

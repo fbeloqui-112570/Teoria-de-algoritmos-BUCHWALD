@@ -3,12 +3,12 @@ def fibonacci(n):
         return 0
     if n == 1:
         return 1
-    MEMO = [0] * (n + 1)
-    MEMO[0] = 1
-    MEMO[1] = 1
+    OPT = [0] * (n + 1)
+    OPT[0] = 1
+    OPT[1] = 1
     for i in range(2, n + 1):
-        MEMO[i] = MEMO[i - 1] + MEMO[i - 2]
-    return MEMO[n]
+        OPT[i] = OPT[i - 1] + OPT[i - 2]
+    return OPT[n]
 
 
 """Complejidad: Dado que estamos iterando todos los numeros hasta n una unica vez y los guardamos en una lista, la complejidad espacial y temporal del algoritmo es O(n)"""

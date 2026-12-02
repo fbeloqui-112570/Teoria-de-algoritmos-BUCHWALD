@@ -1,0 +1,41 @@
+\section{Conclusiones Finales}
+
+A partir del análisis teórico y experimental realizado sobre el Problema de la Mochila, se evidencia la estrecha relación entre la complejidad teórica de los algoritmos y su desempeño en la práctica. Si bien Fuerza Bruta y Backtracking garantizan encontrar la solución óptima, su naturaleza exponencial limitan su escalabilidad a instancias con menos cantidad de elementos. Resolver el problema mediante Programación Dinámica demostró ser la alternativa exacta más robusta para capacidades y beneficios acotados, aprovechando la estructura de subproblemas superpuestos mediante algoritmos pseudopolinomiales. Por otro lado, el enfoque Greedy con elemento crítico, terminó ofreciendo soluciones con garantías formales de  $1/2$, demostrando a pesar de su no exactitud, su rápido funcionamiento en términos de complejidad algorítmica. Finalmente, al resolver el problema mediante Programación Lineal, se transforma en un modelo de optimización con una función objetivo a maximizar y restricciones de capacidad.
+
+
+A partir del análisis teórico y experimental realizado sobre el Problema de la Mochila 0/1, se evidencia la estrecha relación entre la complejidad teórica de cada algoritmo y su desempeño en la práctica. La Figura~\ref{fig:comparacion} reúne los tiempos de ejecución de los seis enfoques sobre las mismas instancias ($n = 5, 10, 15, 18, 20, 22$), en escala logarítmica.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../graficos/comparacionTodos.png}
+    \caption{Comparación de los tiempos de ejecución de los seis algoritmos (escala logarítmica)}
+\end{figure}
+
+Del gráfico se pueden analizar lo siguiente:
+
+\begin{itemize}
+    \item \textbf{Fuerza Bruta y Backtracking} crecen de forma exponencial: son los más rápidos entre los algoritmos exactos para $n \leq 12$, pero a partir de $n \approx 16$ superan incluso a Programación Lineal y para $n = 22$ ya rondan el segundo de ejecución. Las podas de Backtracking reducen el tiempo, pero no cambian el orden de crecimiento.
+    \item \textbf{Programación Dinámica} (ambos planteos) crece de forma moderada, de acuerdo con su complejidad pseudopolinomial, y se mantiene en el orden de los milisegundos en todo el rango evaluado.
+    \item \textbf{Programación Lineal} presenta un tiempo prácticamente constante de entre
+    20 y 30\,ms, dominado por el costo fijo de construir el modelo e invocar al solver. Para instancias chicas este costo fijo la vuelve la opción exacta más lenta.
+    \item \textbf{Greedy} es, por amplio margen, el más rápido: unas tres órdenes de magnitud por debajo de Programación Dinámica, con un crecimiento casi imperceptible.
+\end{itemize}
+
+
+\subsection*{¿Cuándo conviene usar cada algoritmo?}
+
+\begin{itemize}
+    \item \textbf{Fuerza Bruta:} en la práctica no hay un escenario en el que convenga frente a Backtracking, ya que este último obtiene la misma solución explorando igual o menor cantidad de nodos. Su utilidad principal es servir como referencia para verificar la correctitud de los demás algoritmos sobre instancias muy chicas, gracias a su implementación simple.
+
+    \item \textbf{Backtracking:} conviene cuando la cantidad de elementos es chica y se necesita la solución óptima. También es la alternativa exacta adecuada cuando $W$ y los beneficios son muy grandes o no enteros, ya que en esos casos la tabla de Programación Dinámica se vuelve impracticable, mientras que Backtracking no depende de esos valores. Rinde mejor cuando la capacidad es ajustada respecto de los pesos, porque eso aumenta la cantidad de ramas podadas.
+
+    \item \textbf{Greedy con elemento crítico:} conviene cuando el tiempo de respuesta es prioritario o la instancia es demasiado grande para un método exacto, y alcanza con una solución aproximada. La garantía de $1/2$ asegura que el resultado nunca será peor que la mitad del óptimo.
+
+    \item \textbf{Programación Dinámica tradicional:} es la opción exacta más eficiente cuando la capacidad $W$ es un entero acotado, aunque la cantidad de elementos sea grande, ya que su costo $\mathcal{O}(n \cdot W)$ crece solo linealmente con $n$.
+
+    \item \textbf{Programación Dinámica alternativa:} conviene en el caso opuesto: cuando $W$ es muy grande pero los beneficios son enteros pequeños, de modo que la suma de beneficios $B$ es mucho menor que $W$ y la tabla de $\mathcal{O}(n \cdot B)$ resulta más chica. Además, resuelve de forma directa la variante en la que se busca el menor peso necesario para alcanzar un beneficio determinado.
+
+    \item \textbf{Programación Lineal:} no conviene para instancias chicas, donde el costo fijo de construir el modelo e invocar al solver supera ampliamente a los demás métodos. Se vuelve la mejor opción cuando $n$ es grande y los valores de $W$ y de los beneficios son grandes o no enteros, ya que algunos solvers combinan relajaciones lineales y \textit{branch and bound} que en la práctica evitan explorar la mayor parte de las $2^n$ combinaciones. Además, es la alternativa más flexible: incorporar restricciones nuevas (varias capacidades, incompatibilidades entre elementos, cantidades mínimas) solo requiere agregar inecuaciones al modelo, sin rediseñar el algoritmo.
+\end{itemize}
+
+En síntesis, no existe un algoritmo superior en todos los escenarios: la elección depende del tamaño de la entrada, de la magnitud de $W$ y de los beneficios, y de si se requiere la solución óptima o alcanza con una aproximación. Para instancias chicas, Backtracking es suficiente; para capacidades o beneficios acotados, Programación Dinámica es la alternativa exacta más eficiente; cuando se prioriza la velocidad por sobre la exactitud, Greedy con elemento crítico es la mejor opción; y para instancias grandes o con restricciones adicionales, Programación Lineal resulta la herramienta más general.
